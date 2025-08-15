@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Multilingual Meeting Summarizer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 30px auto;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            background: #ffffff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            box-shadow: 0px 0px 5px rgba(0,0,0,0.05);
+        }
+        label {
+            font-weight: bold;
+        }
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            margin: 8px 0;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: #fff;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result-box {
+            background: #ffffff;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+        }
+        .loading {
+            text-align: center;
+            font-style: italic;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Multilingual Meeting Summarizer</h1>
+
+<form id="uploadForm" enctype="multipart/form-data">
+    <label for="meeting_id">Meeting ID (optional):</label>
+    <input type="text" name="meeting_id" id="meeting_id" placeholder="Leave blank to auto-generate">
+
+    <label for="file">Upload Audio/Video:</label>
+    <input type="file" name="file" id="file" accept=".mp3,.wav,.mp4,.mkv" required>
+
+    <button type="submit">Upload & Process</button>
+</form>
+
+<div id="status" class="loading"></div>
+
+<div id="results" style="display:none;">
+    <h2>Transcript</h2>
+    <div class="result-box" id="transcriptBox"></div>
+
+    <h2>Summary</h2>
+    <div class="result-box" id="summaryBox"></div>
+
+    <h2>Action Points</h2>
+    <div class="result-box" id="actionsBox"></div>
+</div>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const statusDiv = document.getElementById("status");
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.style.display = "none";
+    statusDiv.textContent = "Processing... please wait. This may take up to a minute for long files.";
+
+    const formData = new FormData(this);
+
+    try {
+        const response = await fetch("/", {
+            method: "POST",
+            body: formData
+        });
+
+        if(!response.ok) {
+            statusDiv.textContent = "❌ Error: " + await response.text();
+            return;
+        }
+
+        const data = await response.json();
+        statusDiv.textContent = "✅ Processing complete!";
+
+        document.getElementById("transcriptBox").textContent = data.Transcript || "No transcript found.";
+        document.getElementById("summaryBox").textContent = data.Summary || "No summary found.";
+        document.getElementById("actionsBox").textContent = data.ActionPoints || "No action points found.";
+
+        resultsDiv.style.display = "block";
+
+    } catch (error) {
+        statusDiv.textContent = "❌ Upload failed: " + error.message;
+    }
+});
+</script>
+
+</body>
+</html>

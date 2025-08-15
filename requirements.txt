@@ -1,0 +1,5 @@
+Flask==3.0.3
+groq>=0.31.0
+pymssql==2.2.11
+python-dotenv==1.0.1
+ffmpeg-python==0.2.0
